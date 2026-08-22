@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetCare - Gestione Manutenzione Mezzi Aziendali</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 antialiased flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0 shadow-lg z-20">
+        <div>
+            <!-- App Logo & Brand -->
+            <div class="p-5 flex items-center space-x-3 border-b border-slate-800">
+                <div class="bg-indigo-600 p-2.5 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">FleetCare</h1>
+                    <p class="text-xs text-slate-400">Manutenzione Impianti & Mezzi</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1.5">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('vehicles')" id="nav-vehicles" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    <span>Parco Mezzi</span>
+                </button>
+                <button onclick="switchTab('alerts')" id="nav-alerts" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span>Scadenze & Avvisi</span>
+                    </div>
+                    <span id="badge-alert-count" class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-bold hidden">0</span>
+                </button>
+                <button onclick="switchTab('history')" id="nav-history" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Cronologia Interventi</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer Status -->
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Modalità Offline (Locale)</span>
+            </div>
+            <button onclick="exportData()" title="Esporta Dati" class="text-slate-400 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <!-- Top Bar Header -->
+        <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0 shadow-xs">
+            <div class="flex items-center space-x-4">
+                <h2 id="page-title" class="text-xl font-bold text-slate-800">Dashboard</h2>
+                <span id="page-subtitle" class="text-sm text-slate-500 hidden sm:inline">Panoramica dello stato dei mezzi di servizio</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="openAddVehicleModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Nuovo Mezzo</span>
+                </button>
+                <button onclick="openRecordMaintenanceModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span>Registra Intervento</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content View Container -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6" id="content-container">
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="space-y-6">
+                <!-- KPI Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center space-x-4">
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Mezzi Totali</p>
+                            <h3 id="stat-total-vehicles" class="text-2xl font-bold text-slate-800">0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center space-x-4">
+                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Mezzi Efficienti</p>
+                            <h3 id="stat-ok-vehicles" class="text-2xl font-bold text-slate-800">0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center space-x-4">
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">In Scadenza</p>
+                            <h3 id="stat-warning-vehicles" class="text-2xl font-bold text-slate-800">0</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center space-x-4">
+                        <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Scaduti / Urgenti</p>
+                            <h3 id="stat-urgent-vehicles" class="text-2xl font-bold text-slate-800">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Vehicle Status Grid -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800">Stato Operativo Flotta</h3>
+                        <button onclick="switchTab('vehicles')" class="text-sm text-indigo-600 hover:text-indigo-700 font-semibold flex items-center space-x-1">
+                            <span>Gestisci tutti</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                    <div id="dashboard-vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Recent Alerts Banner/List -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <h3 class="text-base font-bold text-slate-800 mb-4">Ultimi Avvisi di Manutenzione</h3>
+                    <div id="dashboard-alerts-list" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PARCO MEZZI -->
+            <div id="tab-vehicles" class="space-y-6 hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Elenco Veicoli Aziendali</h3>
+                            <p class="text-sm text-slate-500">Gestisci i mezzi e personalizza le soglie di intervento chilometriche.</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input type="text" id="search-vehicle-input" oninput="filterVehicles()" placeholder="Cerca targa o modello..." class="px-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                    <th class="p-3.5 rounded-l-xl">Mezzo / Targa</th>
+                                    <th class="p-3.5">Chilometraggio Attuale</th>
+                                    <th class="p-3.5">Soglie Intervento (Km)</th>
+                                    <th class="p-3.5">Stato Generale</th>
+                                    <th class="p-3.5 rounded-r-xl text-right">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicles-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SCADENZE & AVVISI -->
+            <div id="tab-alerts" class="space-y-6 hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-slate-800">Monitoraggio Controlli Programmabili</h3>
+                        <p class="text-sm text-slate-500">Avvisi per tagliando, cinghia distribuzione, sostituzione e rotazione pneumatici.</p>
+                    </div>
+                    <div id="full-alerts-list" class="space-y-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: CRONOLOGIA INTERVENTI -->
+            <div id="tab-history" class="space-y-6 hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Cronologia Completa Interventi</h3>
+                            <p class="text-sm text-slate-500">Storico delle manutenzioni eseguite sui mezzi aziendali basato sul chilometraggio.</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <select id="filter-history-vehicle" onchange="renderHistory()" class="px-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                <option value="">Tutti i mezzi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                    <th class="p-3.5 rounded-l-xl">Data</th>
+                                    <th class="p-3.5">Mezzo (Targa)</th>
+                                    <th class="p-3.5">Tipo Intervento</th>
+                                    <th class="p-3.5">Km Intervento</th>
+                                    <th class="p-3.5">Note Operative</th>
+                                    <th class="p-3.5 rounded-r-xl text-right">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: AGGIUNGI / MODIFICA VEICOLO -->
+    <div id="modal-vehicle" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h3 id="modal-vehicle-title" class="text-lg font-bold text-slate-800">Nuovo Veicolo Aziendale</h3>
+                <button onclick="closeModal('modal-vehicle')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="form-vehicle" onsubmit="saveVehicle(event)" class="space-y-4">
+                <input type="hidden" id="vehicle-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Modello Veicolo *</label>
+                        <input type="text" id="vehicle-model" required placeholder="es. Fiat Doblò Cargo" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Targa *</label>
+                        <input type="text" id="vehicle-plate" required placeholder="es. AB123CD" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Chilometraggio Attuale (Km) *</label>
+                    <input type="number" id="vehicle-km" required min="0" placeholder="es. 45000" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <h4 class="text-xs font-bold text-indigo-600 uppercase mb-3">Soglie Intervento Personalizzate (Intervallo in Km)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Intervallo Tagliando (Km)</label>
+                            <input type="number" id="threshold-service" required min="1000" value="15000" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Cinghia Distribuzione (Km)</label>
+                            <input type="number" id="threshold-belt" required min="10000" value="90000" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Sostituzione Pneumatici (Km)</label>
+                            <input type="number" id="threshold-tires" required min="5000" value="40000" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Rotazione Pneumatici (Km)</label>
+                            <input type="number" id="threshold-rotation" required min="2000" value="10000" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-vehicle')" class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Annulla</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm transition-all">Salva Veicolo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRA INTERVENTO / MANUTENZIONE -->
+    <div id="modal-maintenance" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800">Registra Intervento Eseguito</h3>
+                <button onclick="closeModal('modal-maintenance')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="form-maintenance" onsubmit="saveMaintenance(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Seleziona Mezzo *</label>
+                    <select id="maint-vehicle-id" required onchange="onMaintenanceVehicleChange()" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <!-- Options populated dynamically -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tipo di Intervento *</label>
+                    <select id="maint-type" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option value="Tagliando">Tagliando Auto (Olio e Filtri)</option>
+                        <option value="Cinghia Distribuzione">Sostituzione Cinghia Distribuzione</option>
+                        <option value="Sostituzione Pneumatici">Sostituzione Pneumatici</option>
+                        <option value="Rotazione Pneumatici">Rotazione Pneumatici</option>
+                        <option value="Altro Intervento">Altro Controllo / Manutenzione</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Data Intervento *</label>
+                        <input type="date" id="maint-date" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Km al momento intervento *</label>
+                        <input type="number" id="maint-km" required min="0" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Note / Officina / Dettagli</label>
+                    <textarea id="maint-notes" rows="3" placeholder="es. Sostituiti anche freni anteriori presso officina autorizzata..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-maintenance')" class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Annulla</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium shadow-sm transition-all">Registra</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AGGIORNA CHILOMETRAGGIO VELOCE -->
+    <div id="modal-km" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800">Aggiorna Km Mezzo</h3>
+                <button onclick="closeModal('modal-km')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="form-km" onsubmit="saveQuickKm(event)" class="space-y-4">
+                <input type="hidden" id="quick-km-vehicle-id">
+                <div>
+                    <label id="quick-km-label" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nuovo Chilometraggio (Km)</label>
+                    <input type="number" id="quick-km-val" required min="0" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-km')" class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Annulla</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm transition-all">Aggiorna</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Default Mock Data & State Management
+        let appState = {
+            vehicles: [
+                {
+                    id: "v1",
+                    model: "Fiat Doblò Cargo 1.6",
+                    plate: "AB123CD",
+                    currentKm: 42500,
+                    thresholds: { service: 15000, belt: 90000, tires: 40000, rotation: 10000 }
+                },
+                {
+                    id: "v2",
+                    model: "Ford Transit Custom",
+                    plate: "FX789GH",
+                    currentKm: 88200,
+                    thresholds: { service: 20000, belt: 120000, tires: 50000, rotation: 12000 }
+                },
+                {
+                    id: "v3",
+                    model: "Renault Clio Commerciale",
+                    plate: "EL456YZ",
+                    currentKm: 29800,
+                    thresholds: { service: 15000, belt: 80000, tires: 35000, rotation: 10000 }
+                }
+            ],
+            history: [
+                {
+                    id: "h1",
+                    vehicleId: "v1",
+                    type: "Tagliando",
+                    km: 30000,
+                    date: "2025-06-15",
+                    notes: "Tagliando periodico completo e cambio filtri olio."
+                },
+                {
+                    id: "h2",
+                    vehicleId: "v1",
+                    type: "Rotazione Pneumatici",
+                    km: 20000,
+                    date: "2025-01-10",
+                    notes: "Rotazione gomme anteriori e posteriori per consumo uniforme battistrada."
+                },
+                {
+                    id: "h3",
+                    vehicleId: "v2",
+                    type: "Tagliando",
+                    km: 80000,
+                    date: "2025-10-02",
+                    notes: "Sostituzione olio motore, filtro aria e controllo freni."
+                },
+                {
+                    id: "h4",
+                    vehicleId: "v3",
+                    type: "Rotazione Pneumatici",
+                    km: 15000,
+                    date: "2025-05-20",
+                    notes: "Rotazione standard eseguita in sede."
+                }
+            ]
+        };
+
+        // Load from LocalStorage if available
+        function loadStorage() {
+            const saved = localStorage.getItem('fleetcare_data');
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                } catch (e) {
+                    console.error("Errore nel parsing dei dati salvati", e);
+                }
+            }
+        }
+
+        function saveStorage() {
+            localStorage.setItem('fleetcare_data', JSON.stringify(appState));
+        }
+
+        // Initialize App on load
+        window.onload = function() {
+            loadStorage();
+            // Set today's date on maintenance form default
+            document.getElementById('maint-date').valueAsDate = new Date();
+            renderAll();
+        };
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            const tabs = ['dashboard', 'vehicles', 'alerts', 'history'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    btn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white";
+                }
+            });
+
+            // Update Header titles
+            const titles = {
+                dashboard: { title: "Dashboard", subtitle: "Panoramica dello stato dei mezzi di servizio" },
+                vehicles: { title: "Parco Mezzi", subtitle: "Gestione veicoli e soglie chilometriche" },
+                alerts: { title: "Scadenze & Avvisi", subtitle: "Monitoraggio controlli programmati e soglie battistrada" },
+                history: { title: "Cronologia Interventi", subtitle: "Storico manutenzioni eseguite per chilometraggio" }
+            };
+            document.getElementById('page-title').innerText = titles[tabId].title;
+            document.getElementById('page-subtitle').innerText = titles[tabId].subtitle;
+
+            renderAll();
+        }
+
+        // Main Render Dispatcher
+        function renderAll() {
+            renderDashboard();
+            renderVehiclesTable();
+            renderAlerts();
+            renderHistory();
+            updateAlertBadge();
+            populateVehicleSelects();
+        }
+
+        // Calculations for Maintenance Status
+        // Returns status object for a vehicle's checks: { service, belt, tires, rotation }
+        // Each check has: lastKm, threshold, nextKmDue, remainingKm, status ('ok', 'warning', 'urgent')
+        function getVehicleChecks(vehicle) {
+            const history = appState.history.filter(h => h.vehicleId === vehicle.id);
+            const t = vehicle.thresholds;
+
+            // Find last occurrence for each type
+            const getLastKm = (type) => {
+                const records = history.filter(h => h.type === type);
+                if (records.length === 0) return 0; // If never recorded, assumed last done at 0 km
+                return Math.max(...records.map(r => r.km));
+            };
+
+            const checks = [
+                {
+                    key: 'Tagliando',
+                    label: 'Tagliando Auto',
+                    threshold: t.service,
+                    lastKm: getLastKm('Tagliando')
+                },
+                {
+                    key: 'Cinghia Distribuzione',
+                    label: 'Cinghia Distribuzione',
+                    threshold: t.belt,
+                    lastKm: getLastKm('Cinghia Distribuzione')
+                },
+                {
+                    key: 'Sostituzione Pneumatici',
+                    label: 'Sostituzione Pneumatici',
+                    threshold: t.tires,
+                    lastKm: getLastKm('Sostituzione Pneumatici')
+                },
+                {
+                    key: 'Rotazione Pneumatici',
+                    label: 'Rotazione Pneumatici (Battistrada)',
+                    threshold: t.rotation,
+                    lastKm: getLastKm('Rotazione Pneumatici')
+                }
+            ];
+
+            return checks.map(c => {
+                const nextDue = c.lastKm + c.threshold;
+                const remaining = nextDue - vehicle.currentKm;
+                let status = 'ok'; // ok, warning, urgent
+                if (remaining <= 0) {
+                    status = 'urgent';
+                } else if (remaining <= 1500) {
+                    status = 'warning';
+                }
+                return {
+                    ...c,
+                    nextDue,
+                    remaining,
+                    status
+                };
+            });
+        }
+
+        function renderDashboard() {
+            const total = appState.vehicles.length;
+            let okCount = 0;
+            let warningCount = 0;
+            let urgentCount = 0;
+
+            const grid = document.getElementById('dashboard-vehicles-grid');
+            grid.innerHTML = '';
+
+            let allAlerts = [];
+
+            appState.vehicles.forEach(v => {
+                const checks = getVehicleChecks(v);
+                let vStatus = 'ok';
+                checks.forEach(c => {
+                    if (c.status === 'urgent') vStatus = 'urgent';
+                    else if (c.status === 'warning' && vStatus !== 'urgent') vStatus = 'warning';
+
+                    // Collect alerts for warning or urgent
+                    if (c.status !== 'ok') {
+                        allAlerts.push({
+                            vehicle: v,
+                            check: c
+                        });
+                    }
+                });
+
+                if (vStatus === 'ok') okCount++;
+                else if (vStatus === 'warning') warningCount++;
+                else urgentCount++;
+
+                // Badge color
+                let badgeClass = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                let badgeText = 'Ottimale';
+                if (vStatus === 'warning') {
+                    badgeClass = 'bg-amber-100 text-amber-700 border-amber-200';
+                    badgeText = 'In Scadenza';
+                } else if (vStatus === 'urgent') {
+                    badgeClass = 'bg-rose-100 text-rose-700 border-rose-200';
+                    badgeText = 'Scaduto / Urgente';
+                }
+
+                // Render card
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-slate-800">${v.model}</span>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-mono mb-3">Targa: ${v.plate}</p>
+                        <div class="space-y-1 mb-4 text-xs text-slate-600">
+                            <div class="flex justify-between"><span>Chilometraggio:</span><strong class="text-slate-800">${v.currentKm.toLocaleString()} km</strong></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 pt-3 border-t border-slate-200">
+                        <button onclick="openQuickKmModal('${v.id}')" class="flex-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs py-1.5 px-3 rounded-lg font-medium transition-colors text-center">Aggiorna Km</button>
+                        <button onclick="openRecordMaintenanceModalFor('${v.id}')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-1.5 px-3 rounded-lg font-medium transition-colors text-center">Registra Intervento</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('stat-total-vehicles').innerText = total;
+            document.getElementById('stat-ok-vehicles').innerText = okCount;
+            document.getElementById('stat-warning-vehicles').innerText = warningCount;
+            document.getElementById('stat-urgent-vehicles').innerText = urgentCount;
+
+            // Render dashboard alerts list
+            const alertsList = document.getElementById('dashboard-alerts-list');
+            alertsList.innerHTML = '';
+            if (allAlerts.length === 0) {
+                alertsList.innerHTML = `<p class="text-sm text-slate-500 italic py-2">Nessun avviso di manutenzione imminente. Tutti i mezzi sono efficienti.</p>`;
+            } else {
+                // Sort by remaining km
+                allAlerts.sort((a, b) => a.check.remaining - b.check.remaining);
+                allAlerts.slice(0, 5).forEach(item => {
+                    const alertDiv = document.createElement('div');
+                    const isUrgent = item.check.status === 'urgent';
+                    alertDiv.className = `p-3.5 rounded-xl border flex items-center justify-between text-sm ${isUrgent ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+                    alertDiv.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <div class="p-2 rounded-lg ${isUrgent ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-bold">${item.vehicle.model} (${item.vehicle.plate})</p>
+                                <p class="text-xs opacity-90">${item.check.label} in ${isUrgent ? 'SCADENZA SUPERATA' : 'scadenza imminente'} (Previsto a ${item.check.nextDue.toLocaleString()} km - Rimanenti: ${item.check.remaining} km)</p>
+                            </div>
+                        </div>
+                        <button onclick="openRecordMaintenanceModalForPreselect('${item.vehicle.id}', '${item.check.key}')" class="px-3 py-1.5 bg-white border shadow-xs text-xs font-semibold rounded-lg hover:bg-slate-50 transition-colors shrink-0">Esegui</button>
+                    `;
+                    alertsList.appendChild(alertDiv);
+                });
+            }
+        }
+
+        function renderVehiclesTable() {
+            const tbody = document.getElementById('vehicles-table-body');
+            tbody.innerHTML = '';
+
+            const searchQuery = document.getElementById('search-vehicle-input').value.toLowerCase();
+            const filtered = appState.vehicles.filter(v => v.model.toLowerCase().includes(searchQuery) || v.plate.toLowerCase().includes(searchQuery));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">Nessun veicolo trovato.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(v => {
+                const checks = getVehicleChecks(v);
+                let worstStatus = 'ok';
+                checks.forEach(c => {
+                    if (c.status === 'urgent') worstStatus = 'urgent';
+                    else if (c.status === 'warning' && worstStatus !== 'urgent') worstStatus = 'warning';
+                });
+
+                let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Ottimale</span>`;
+                if (worstStatus === 'warning') statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">In Scadenza</span>`;
+                if (worstStatus === 'urgent') statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Urgente</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3.5">
+                        <p class="font-bold text-slate-800">${v.model}</p>
+                        <p class="text-xs text-slate-500 font-mono">Targa: ${v.plate}</p>
+                    </td>
+                    <td class="p-3.5 font-semibold text-slate-700">
+                        ${v.currentKm.toLocaleString()} km
+                        <button onclick="openQuickKmModal('${v.id}')" class="ml-2 text-indigo-600 hover:text-indigo-800 text-xs underline">Modifica</button>
+                    </td>
+                    <td class="p-3.5 text-xs text-slate-600 space-y-0.5">
+                        <div>Tagliando: <strong>${v.thresholds.service.toLocaleString()} km</strong></div>
+                        <div>Cinghia: <strong>${v.thresholds.belt.toLocaleString()} km</strong></div>
+                        <div>Pneumatici: <strong>${v.thresholds.tires.toLocaleString()} km</strong> (Rotaz: ${v.thresholds.rotation.toLocaleString()} km)</div>
+                    </td>
+                    <td class="p-3.5">${statusBadge}</td>
+                    <td class="p-3.5 text-right space-x-2">
+                        <button onclick="editVehicle('${v.id}')" class="text-indigo-600 hover:text-indigo-800 p-1 font-medium text-xs">Modifica</button>
+                        <button onclick="deleteVehicle('${v.id}')" class="text-rose-600 hover:text-rose-800 p-1 font-medium text-xs">Elimina</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterVehicles() {
+            renderVehiclesTable();
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('full-alerts-list');
+            container.innerHTML = '';
+
+            let allChecksList = [];
+            appState.vehicles.forEach(v => {
+                const checks = getVehicleChecks(v);
+                checks.forEach(c => {
+                    allChecksList.push({
+                        vehicle: v,
+                        check: c
+                    });
+                });
+            });
+
+            // Sort by remaining km ascending
+            allChecksList.sort((a, b) => a.check.remaining - b.check.remaining);
+
+            allChecksList.forEach(item => {
+                const { vehicle, check } = item;
+                let cardClass = "bg-white border-slate-200";
+                let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Efficienza Ottimale</span>`;
+                let progressColor = "bg-emerald-500";
+
+                // Calculate progress percentage based on lastKm to nextDue
+                const kmDrivenSinceLast = vehicle.currentKm - check.lastKm;
+                let pct = Math.min(100, Math.max(0, (kmDrivenSinceLast / check.threshold) * 100));
+
+                if (check.status === 'warning') {
+                    cardClass = "bg-amber-50/50 border-amber-200";
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">In Scadenza Imminente</span>`;
+                    progressColor = "bg-amber-500";
+                } else if (check.status === 'urgent') {
+                    cardClass = "bg-rose-50/60 border-rose-200";
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Scaduto / Intervento Richiesto</span>`;
+                    progressColor = "bg-rose-600";
+                }
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border ${cardClass} flex flex-col md:flex-row md:items-center justify-between gap-4`;
+                card.innerHTML = `
+                    <div class="space-y-1 flex-1">
+                        <div class="flex items-center space-x-3">
+                            <h4 class="font-bold text-slate-800">${vehicle.model} <span class="text-xs font-mono text-slate-500">(${vehicle.plate})</span></h4>
+                            ${statusBadge}
+                        </div>
+                        <p class="text-sm font-medium text-slate-700">${check.label}</p>
+                        <div class="flex flex-wrap items-center gap-x-4 text-xs text-slate-500 pt-1">
+                            <span>Ultimo intervento: <strong>${check.lastKm.toLocaleString()} km</strong></span>
+                            <span>Soglia intervento: <strong>ogni ${check.threshold.toLocaleString()} km</strong></span>
+                            <span>Scadenza prevista: <strong>${check.nextDue.toLocaleString()} km</strong></span>
+                            <span>Km rimanenti: <strong class="${check.remaining < 0 ? 'text-rose-600' : 'text-slate-800'}">${check.remaining.toLocaleString()} km</strong></span>
+                        </div>
+                        <!-- Progress bar -->
+                        <div class="w-full bg-slate-200 rounded-full h-2 mt-2">
+                            <div class="${progressColor} h-2 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                    <div class="shrink-0 flex items-center space-x-2">
+                        <button onclick="openRecordMaintenanceModalForPreselect('${vehicle.id}', '${check.key}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">Registra Intervento Eseguito</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            const selectFilter = document.getElementById('filter-history-vehicle');
+            const selectedVehicleId = selectFilter.value;
+
+            let records = [...appState.history];
+            if (selectedVehicleId) {
+                records = records.filter(h => h.vehicleId === selectedVehicleId);
+            }
+
+            // Sort by date descending
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500 italic">Nessun intervento registrato nello storico.</td></tr>`;
+                return;
+            }
+
+            records.forEach(h => {
+                const vehicle = appState.vehicles.find(v => v.id === h.vehicleId);
+                const vehicleName = vehicle ? `${vehicle.model} (${vehicle.plate})` : 'Veicolo eliminato';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-600">${h.date}</td>
+                    <td class="p-3.5 font-bold text-slate-800">${vehicleName}</td>
+                    <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">${h.type}</span></td>
+                    <td class="p-3.5 font-semibold text-slate-700">${h.km.toLocaleString()} km</td>
+                    <td class="p-3.5 text-slate-600 text-xs max-w-xs truncate">${h.notes || '-'}</td>
+                    <td class="p-3.5 text-right">
+                        <button onclick="deleteHistoryRecord('${h.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-medium">Elimina</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function populateVehicleSelects() {
+            // Populate filter in history
+            const filterSelect = document.getElementById('filter-history-vehicle');
+            const currentFilterVal = filterSelect.value;
+            filterSelect.innerHTML = `<option value="">Tutti i mezzi</option>`;
+            appState.vehicles.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.id;
+                opt.textContent = `${v.model} (${v.plate})`;
+                filterSelect.appendChild(opt);
+            });
+            filterSelect.value = currentFilterVal;
+
+            // Populate maintenance modal select
+            const maintSelect = document.getElementById('maint-vehicle-id');
+            maintSelect.innerHTML = '';
+            appState.vehicles.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.id;
+                opt.textContent = `${v.model} (${v.plate}) - ${v.currentKm.toLocaleString()} km`;
+                maintSelect.appendChild(opt);
+            });
+        }
+
+        function updateAlertBadge() {
+            let count = 0;
+            appState.vehicles.forEach(v => {
+                const checks = getVehicleChecks(v);
+                checks.forEach(c => {
+                    if (c.status !== 'ok') count++;
+                });
+            });
+
+            const badge = document.getElementById('badge-alert-count');
+            if (count > 0) {
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openAddVehicleModal() {
+            document.getElementById('modal-vehicle-title').innerText = "Nuovo Veicolo Aziendale";
+            document.getElementById('vehicle-id').value = "";
+            document.getElementById('vehicle-model').value = "";
+            document.getElementById('vehicle-plate').value = "";
+            document.getElementById('vehicle-km').value = "";
+            document.getElementById('threshold-service').value = "15000";
+            document.getElementById('threshold-belt').value = "90000";
+            document.getElementById('threshold-tires').value = "40000";
+            document.getElementById('threshold-rotation').value = "10000";
+            document.getElementById('modal-vehicle').classList.remove('hidden');
+        }
+
+        function editVehicle(id) {
+            const v = appState.vehicles.find(item => item.id === id);
+            if (!v) return;
+
+            document.getElementById('modal-vehicle-title').innerText = "Modifica Veicolo Aziendale";
+            document.getElementById('vehicle-id').value = v.id;
+            document.getElementById('vehicle-model').value = v.model;
+            document.getElementById('vehicle-plate').value = v.plate;
+            document.getElementById('vehicle-km').value = v.currentKm;
+            document.getElementById('threshold-service').value = v.thresholds.service;
+            document.getElementById('threshold-belt').value = v.thresholds.belt;
+            document.getElementById('threshold-tires').value = v.thresholds.tires;
+            document.getElementById('threshold-rotation').value = v.thresholds.rotation;
+            document.getElementById('modal-vehicle').classList.remove('hidden');
+        }
+
+        function saveVehicle(event) {
+            event.preventDefault();
+            const id = document.getElementById('vehicle-id').value;
+            const model = document.getElementById('vehicle-model').value.trim();
+            const plate = document.getElementById('vehicle-plate').value.trim().toUpperCase();
+            const currentKm = parseInt(document.getElementById('vehicle-km').value);
+
+            const thresholds = {
+                service: parseInt(document.getElementById('threshold-service').value),
+                belt: parseInt(document.getElementById('threshold-belt').value),
+                tires: parseInt(document.getElementById('threshold-tires').value),
+                rotation: parseInt(document.getElementById('threshold-rotation').value)
+            };
+
+            if (id) {
+                // Update
+                const v = appState.vehicles.find(item => item.id === id);
+                if (v) {
+                    v.model = model;
+                    v.plate = plate;
+                    v.currentKm = currentKm;
+                    v.thresholds = thresholds;
+                }
+                showToast("Veicolo aggiornato con successo!", "success");
+            } else {
+                // Create
+                const newId = 'v_' + Date.now();
+                appState.vehicles.push({
+                    id: newId,
+                    model,
+                    plate,
+                    currentKm,
+                    thresholds
+                });
+                showToast("Nuovo veicolo aggiunto con successo!", "success");
+            }
+
+            saveStorage();
+            closeModal('modal-vehicle');
+            renderAll();
+        }
+
+        function deleteVehicle(id) {
+            if (confirm("Sei sicuro di voler eliminare questo veicolo e la relativa cronologia?")) {
+                appState.vehicles = appState.vehicles.filter(v => v.id !== id);
+                appState.history = appState.history.filter(h => h.vehicleId !== id);
+                saveStorage();
+                renderAll();
+                showToast("Veicolo eliminato.", "info");
+            }
+        }
+
+        function openQuickKmModal(vehicleId) {
+            const v = appState.vehicles.find(item => item.id === vehicleId);
+            if (!v) return;
+            document.getElementById('quick-km-vehicle-id').value = v.id;
+            document.getElementById('quick-km-label').innerText = `Aggiorna Km per ${v.model} (${v.plate})`;
+            document.getElementById('quick-km-val').value = v.currentKm;
+            document.getElementById('modal-km').classList.remove('hidden');
+        }
+
+        function saveQuickKm(event) {
+            event.preventDefault();
+            const id = document.getElementById('quick-km-vehicle-id').value;
+            const newKm = parseInt(document.getElementById('quick-km-val').value);
+
+            const v = appState.vehicles.find(item => item.id === id);
+            if (v) {
+                if (newKm < v.currentKm) {
+                    if (!confirm("Il nuovo chilometraggio inserito è inferiore a quello precedente. Continuare?")) {
+                        return;
+                    }
+                }
+                v.currentKm = newKm;
+                saveStorage();
+                renderAll();
+                closeModal('modal-km');
+                showToast("Chilometraggio aggiornato!", "success");
+            }
+        }
+
+        function openRecordMaintenanceModal() {
+            populateVehicleSelects();
+            document.getElementById('maint-notes').value = "";
+            const vId = document.getElementById('maint-vehicle-id').value;
+            if (vId) {
+                const v = appState.vehicles.find(item => item.id === vId);
+                if (v) document.getElementById('maint-km').value = v.currentKm;
+            }
+            document.getElementById('modal-maintenance').classList.remove('hidden');
+        }
+
+        function openRecordMaintenanceModalFor(vehicleId) {
+            openRecordMaintenanceModal();
+            document.getElementById('maint-vehicle-id').value = vehicleId;
+            onMaintenanceVehicleChange();
+        }
+
+        function openRecordMaintenanceModalForPreselect(vehicleId, checkType) {
+            openRecordMaintenanceModalFor(vehicleId);
+            document.getElementById('maint-type').value = checkType;
+        }
+
+        function onMaintenanceVehicleChange() {
+            const vId = document.getElementById('maint-vehicle-id').value;
+            const v = appState.vehicles.find(item => item.id === vId);
+            if (v) {
+                document.getElementById('maint-km').value = v.currentKm;
+            }
+        }
+
+        function saveMaintenance(event) {
+            event.preventDefault();
+            const vehicleId = document.getElementById('maint-vehicle-id').value;
+            const type = document.getElementById('maint-type').value;
+            const date = document.getElementById('maint-date').value;
+            const km = parseInt(document.getElementById('maint-km').value);
+            const notes = document.getElementById('maint-notes').value.trim();
+
+            const v = appState.vehicles.find(item => item.id === vehicleId);
+            if (v) {
+                // If maintenance km is greater than current vehicle km, automatically update vehicle km
+                if (km > v.currentKm) {
+                    v.currentKm = km;
+                }
+            }
+
+            const newRecord = {
+                id: 'h_' + Date.now(),
+                vehicleId,
+                type,
+                km,
+                date,
+                notes
+            };
+
+            appState.history.push(newRecord);
+            saveStorage();
+            closeModal('modal-maintenance');
+            renderAll();
+            showToast("Intervento registrato con successo nello storico!", "success");
+        }
+
+        function deleteHistoryRecord(id) {
+            if (confirm("Eliminare questo intervento dalla cronologia?")) {
+                appState.history = appState.history.filter(h => h.id !== id);
+                saveStorage();
+                renderAll();
+                showToast("Intervento eliminato.", "info");
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Export JSON Data Backup
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "fleetcare_backup.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("Backup dati esportato correttamente.", "success");
+        }
+
+        // Custom Toast Notification System (replaces alert/confirm)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = "bg-emerald-600 text-white";
+            if (type === 'info') bg = "bg-slate-800 text-white";
+            if (type === 'error') bg = "bg-rose-600 text-white";
+
+            toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all transform translate-y-2 opacity-0 pointer-events-auto flex items-center space-x-2`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
